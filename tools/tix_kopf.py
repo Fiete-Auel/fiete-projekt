@@ -76,7 +76,13 @@ def apply_tix_header(wb, kunde, projekt, stand, logo=LOGO, restyle_title=False):
         title_cols = ws.print_title_cols
         parea = ws.print_area
 
+        cf_old = [(str(cf.sqref), list(cf.rules)) for cf in ws.conditional_formatting]
         ws.insert_rows(1, n)
+        from openpyxl.formatting.formatting import ConditionalFormattingList
+        ws.conditional_formatting = ConditionalFormattingList()
+        for sq, rules in cf_old:  # bedingte Formatierungen mitverschieben
+            for rule in rules:
+                ws.conditional_formatting.add(' '.join(_shift(x, n) for x in sq.split()), rule)
 
         # --- Zustand zurück (um n Zeilen verschoben) -------------------------
         for r in list(ws.row_dimensions.keys()):
